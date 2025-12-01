@@ -1,5 +1,6 @@
 import numpy as np
 from scipy.integrate import solve_ivp
+from src.carregar_estuarios import carregar_estuario_especifico
 
 """
 * Modelo 0D (caixa) de qualidade da água em um estuário
@@ -26,28 +27,19 @@ from scipy.integrate import solve_ivp
     * k      -> 1/s
 """
 
-estuarios = {
-    "Waquoit_Bay": {
-        "L_kg_ano": 40000,  # carga anual de N [kg/ano]
-        "L_kg_s": 40000 / (365 * 86400),  # convertido para kg/s
-        "V_m3": 5.0e6,  # volume do estuário [m³]
-        "tau_fw_dias": 20,  # tempo de residência [dias]
-        "tau_fw_s": 20 * 86400,  # convertido para segundos
-        "k_dia": 0.05,  # coeficiente de remoção 1ª ordem [1/dia]
-        "k_s": 0.05 / 86400,  # convertido para [1/s]
-        "C_obs_mg_L": 0.30,  # concentração média observada [mg/L]
-    },
-    "Paraiba_do_Sul": {
-        "L_kg_ano": 65000,  # carga anual de N [kg/ano]
-        "L_kg_s": 65000 / (365 * 86400),
-        "V_m3": 3.8e7,  # volume estimado [m³]
-        "tau_fw_dias": 12,  # tempo de residência [dias]
-        "tau_fw_s": 12 * 86400,  # convertido para segundos
-        "k_dia": 0.03,  # taxa de remoção [1/dia]
-        "k_s": 0.03 / 86400,  # convertido para [1/s]
-        "C_obs_mg_L": 0.25,  # concentração média observada [mg/L]
-    },
-}
+"""
+! Exemplo de dados:
+    *"Waquoit_Bay": {
+    *    "L_kg_ano": 40000,  # carga anual de N [kg/ano]
+    *    "L_kg_s": 40000 / (365 * 86400),  # convertido para kg/s
+    *    "V_m3": 5.0e6,  # volume do estuário [m³]
+    *    "tau_fw_dias": 20,  # tempo de residência [dias]
+    *    "tau_fw_s": 20 * 86400,  # convertido para segundos
+    *    "k_dia": 0.05,  # coeficiente de remoção 1ª ordem [1/dia]
+    *    "k_s": 0.05 / 86400,  # convertido para [1/s]
+    *    "C_obs_mg_L": 0.30,  # concentração média observada [mg/L]
+    *},
+"""
 
 
 def dC_dt(C, L, V, tau_fw, k):
@@ -67,7 +59,7 @@ def dC_dt(C, L, V, tau_fw, k):
 
 def computar_solucao(dias, nome_estuario, sub_parts=500):
 
-    dados_estuario = estuarios.get(nome_estuario)
+    dados_estuario = carregar_estuario_especifico(nome_estuario)
 
     if not dados_estuario:
         raise ValueError(

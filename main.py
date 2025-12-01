@@ -1,7 +1,8 @@
 import streamlit as st
 import pandas as pd
 import plotly.graph_objects as go
-from src.streamlit_equation import computar_solucao, estuarios
+from src.streamlit_equation import computar_solucao
+from src.carregar_estuarios import opcoes_disponiveis, carregar_estuario_especifico
 
 
 def main():
@@ -20,7 +21,7 @@ def main():
 
     # Estuary selection
     nome_estuario = st.sidebar.selectbox(
-        "Selecione o Estuário", options=list(estuarios.keys())
+        "Selecione o Estuário", options=opcoes_disponiveis()
     )
 
     # Simulation duration
@@ -29,7 +30,7 @@ def main():
     )
 
     # Get estuary data for display
-    dados = estuarios[nome_estuario]
+    dados = carregar_estuario_especifico(nome_estuario)
 
     # Display estuary parameters
     # Display estuary parameters in a nice table
